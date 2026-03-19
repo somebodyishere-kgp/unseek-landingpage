@@ -1,6 +1,7 @@
 import React, { useEffect, Suspense } from 'react';
 import Lenis from 'lenis';
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { GrainOverlay } from './components/Effects/GrainOverlay';
 import { CustomCursor } from './components/UI/CustomCursor';
 import { Navbar } from './components/UI/Navbar';
@@ -58,6 +59,7 @@ function App() {
       </Suspense>
 
       <Footer />
+      <Analytics />
     </main>
   );
 }
