@@ -5,6 +5,8 @@ import { GrainOverlay } from './components/Effects/GrainOverlay';
 import { CustomCursor } from './components/UI/CustomCursor';
 import { Navbar } from './components/UI/Navbar';
 import { Footer } from './components/UI/Footer';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 const Home = React.lazy(() => import('./pages/Home'));
 const About = React.lazy(() => import('./pages/About'));
@@ -55,6 +57,8 @@ function App() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/blog" element={<Blog />} />
         </Routes>
+        <Analytics />
+        <SpeedInsights />
       </Suspense>
 
       <Footer />
