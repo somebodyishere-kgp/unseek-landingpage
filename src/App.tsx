@@ -1,14 +1,15 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import Lenis from 'lenis';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { GrainOverlay } from './components/Effects/GrainOverlay';
 import { CustomCursor } from './components/UI/CustomCursor';
 import { Navbar } from './components/UI/Navbar';
 import { Footer } from './components/UI/Footer';
-import Home from './pages/Home';
-import About from './pages/About';
-import Privacy from './pages/Privacy';
-import Blog from './pages/Blog';
+
+const Home = React.lazy(() => import('./pages/Home'));
+const About = React.lazy(() => import('./pages/About'));
+const Privacy = React.lazy(() => import('./pages/Privacy'));
+const Blog = React.lazy(() => import('./pages/Blog'));
 
 function App() {
   const location = useLocation();
@@ -47,12 +48,14 @@ function App() {
       <CustomCursor />
       <Navbar />
       
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/blog" element={<Blog />} />
-      </Routes>
+      <Suspense fallback={<div className="min-h-screen bg-foudre-cream flex items-center justify-center font-display text-4xl animate-pulse uppercase italic">Seeking...</div>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/blog" element={<Blog />} />
+        </Routes>
+      </Suspense>
 
       <Footer />
     </main>

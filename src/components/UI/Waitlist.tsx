@@ -1,13 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import { Sparkles, Heart, Zap, ShieldCheck, Mail, User, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Heart, Zap, ShieldCheck, Mail, User, ArrowRight, CheckCircle2, Share2, Trophy, Users, Copy, Check } from 'lucide-react';
+import { GrainOverlay } from '../Effects/GrainOverlay';
 
 export const Waitlist = () => {
   const [formData, setFormData] = useState({ name: '', email: '', excitement: 'All of it — just get me in' });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [petMessage, setPetMessage] = useState("Your pet is sniffing the air... it's curious about you.");
   const [xp, setXp] = useState(0);
+  const [searchParams] = useSearchParams();
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [leaderboard, setLeaderboard] = useState<any[]>([]);
+
+  useEffect(() => {
+     fetchLeaderboard();
+  }, []);
+
+  const fetchLeaderboard = async () => {
+     const { data } = await supabase
+        .from('waitlist')
+        .select('name, referral_count')
+        .order('referral_count', { ascending: false })
+        .limit(5);
+     if (data) setLeaderboard(data);
+  };
 
   useEffect(() => {
     let score = 0;
@@ -28,11 +47,20 @@ export const Waitlist = () => {
     setStatus('loading');
 
     try {
-      const { error } = await supabase
+      const referredBy = searchParams.get('ref');
+      const { data, error } = await supabase
         .from('waitlist')
-        .insert([{ ...formData, xp: xp + 40 }]); // Bonus XP for submitting
+        .insert([{ 
+           ...formData, 
+           xp: xp + 40,
+           referred_by: referredBy 
+        }])
+        .select('referral_code')
+        .single();
 
       if (error) throw error;
+      if (data) setReferralCode(data.referral_code);
+      
       setStatus('success');
       setPetMessage(`"WE DID IT! I'm officially yours, ${formData.name.split(' ')[0]}. See you in the real world soon! 🐾"`);
     } catch (err) {
@@ -55,26 +83,121 @@ export const Waitlist = () => {
   };
 
   if (status === 'success') {
+    const shareUrl = `${window.location.origin}?ref=${referralCode}`;
+    const referralCount = referralCode ? leaderboard.find(u => u.referral_code === referralCode)?.referral_count || 0 : 0;
+    
+    // Pet Evolution States
+    const getPetStage = (count: number) => {
+       if (count >= 10) return { name: 'Guardian', icon: <ShieldCheck className="size-16" />, color: 'bg-foudre-yellow' };
+       if (count >= 5) return { name: 'Companion', icon: <Sparkles className="size-16" />, color: 'bg-foudre-yellow' };
+       if (count >= 1) return { name: 'Hatchling', icon: <Heart className="size-16" />, color: 'bg-foudre-yellow' };
+       return { name: 'Egg', icon: <Zap className="size-16" />, color: 'bg-foudre-white/20' };
+    };
+
+    const petStage = getPetStage(referralCount);
+    
     return (
-      <section id="waitlist-section" className="min-h-[80vh] flex flex-col justify-center bg-foudre-magenta w-full relative overflow-hidden py-32 text-foudre-white">
+      <section id="waitlist-section" className="min-h-screen flex flex-col justify-center bg-foudre-magenta w-full relative overflow-hidden py-32 text-foudre-white">
+        <GrainOverlay />
         <div className="container mx-auto px-6 text-center">
           <motion.div 
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="max-w-2xl mx-auto"
+            className="max-w-4xl mx-auto"
           >
-            <div className="size-32 bg-foudre-yellow rounded-full mx-auto mb-8 flex items-center justify-center shadow-[10px_10px_0px_0px_rgba(0,0,0,1)]">
-               <Heart className="size-16 text-foudre-black fill-foudre-black" />
+            <div className="flex flex-col md:flex-row gap-12 items-center mb-16">
+               <div className="flex-1 text-left">
+                  <h2 className="text-7xl font-display uppercase italic mb-6 leading-none">You're In, <br /> Rebel.</h2>
+                  <p className="text-2xl font-bold mb-8 opacity-90">{petMessage}</p>
+                  
+                  <div className="flex gap-4">
+                     <div className="p-6 bg-foudre-black rounded-3xl border-2 border-foudre-white/10">
+                        <span className="text-foudre-yellow font-mono text-[10px] uppercase tracking-[0.3em] block mb-2">Vibe Score</span>
+                        <div className="text-4xl font-display italic">{xp + 40} XP</div>
+                     </div>
+                     <div className="p-6 bg-foudre-white text-foudre-black rounded-3xl border-2 border-foudre-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+                        <span className="text-foudre-black/40 font-mono text-[10px] uppercase tracking-[0.3em] font-bold block mb-2">Rank</span>
+                        <div className="text-4xl font-display italic">#4,206</div>
+                     </div>
+                  </div>
+               </div>
+
+               <div className="flex-shrink-0 relative group">
+                  <motion.div 
+                    animate={{ y: [0, -10, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                    className={`size-64 ${petStage.color} rounded-[4rem] flex items-center justify-center border-4 border-foudre-black shadow-[20px_20px_0px_0px_rgba(0,0,0,1)] relative z-10 transition-colors bg-white overflow-hidden`}
+                  >
+                     <img 
+                       src="/ai-pet-v2.png" 
+                       alt="UNSEEK AI Pet" 
+                       className="size-full object-cover p-4"
+                     />
+                     <div className="absolute -bottom-6 bg-foudre-black text-foudre-yellow px-6 py-2 rounded-full font-display uppercase italic text-sm border-2 border-foudre-yellow shadow-xl">
+                        Stage: {petStage.name}
+                     </div>
+                  </motion.div>
+                  <div className="absolute inset-0 bg-foudre-yellow blur-3xl opacity-20 group-hover:opacity-40 transition-opacity" />
+               </div>
             </div>
-            <h2 className="text-6xl font-display uppercase italic mb-6">You're In, Rebel.</h2>
-            <p className="text-2xl font-bold mb-12 opacity-90">{petMessage}</p>
-            <div className="p-8 bg-foudre-black rounded-3xl inline-block border-2 border-foudre-white/20">
-               <span className="text-foudre-yellow font-mono text-sm uppercase tracking-[0.3em]">Initial Vibe Score</span>
-               <div className="text-5xl font-display mt-2">{xp + 40} XP</div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+               <div className="glass-card-dark p-10 rounded-[4rem] text-left">
+                  <h3 className="text-3xl font-display uppercase italic mb-4">Recruit your squad</h3>
+                  <p className="opacity-60 mb-8 font-medium">Earn 50 XP for every rebel you bring. Unlocks pet traits & early alpha.</p>
+                  
+                  <div className="flex bg-foudre-white/10 rounded-full p-2 border border-foudre-white/20 mb-6">
+                     <input 
+                       readOnly 
+                       value={shareUrl} 
+                       className="bg-transparent flex-1 px-6 font-mono text-xs focus:outline-none overflow-hidden text-ellipsis text-foudre-white/80"
+                     />
+                     <button 
+                       onClick={() => {
+                          navigator.clipboard.writeText(shareUrl);
+                          setCopied(true);
+                          setTimeout(() => setCopied(false), 2000);
+                       }}
+                       className="bg-foudre-yellow text-foudre-black px-5 py-3 rounded-full font-display uppercase text-xs flex items-center gap-2 hover:scale-105 active:scale-95 transition-all"
+                     >
+                        {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                        {copied ? 'Copied' : 'Invite'}
+                     </button>
+                  </div>
+
+                  <div className="flex gap-2">
+                     <button className="flex-1 py-3 bg-foudre-black border border-white/10 rounded-full font-display uppercase text-xs hover:bg-white/5 transition-colors">X / Twitter</button>
+                     <button className="flex-1 py-3 bg-foudre-black border border-white/10 rounded-full font-display uppercase text-xs hover:bg-white/5 transition-colors">WhatsApp</button>
+                  </div>
+               </div>
+
+               <div className="glass-card p-10 rounded-[4rem] text-left border-2 border-white/10">
+                  <div className="flex items-center gap-3 mb-8">
+                     <Trophy className="text-foudre-yellow size-6" />
+                     <h3 className="text-3xl font-display uppercase italic text-foudre-white">Top Rebels</h3>
+                  </div>
+                  <div className="space-y-4">
+                     {leaderboard.map((user, i) => (
+                       <div key={i} className="flex items-center justify-between p-4 bg-black/20 rounded-2xl border border-white/5">
+                          <div className="flex items-center gap-4">
+                             <span className="font-display italic text-foudre-yellow text-xl">#{i+1}</span>
+                             <span className="font-bold uppercase tracking-tight text-sm">{user.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                             <Users className="size-4 opacity-40" />
+                             <span className="font-mono font-bold text-foudre-yellow">{user.referral_count} recruits</span>
+                          </div>
+                       </div>
+                     ))}
+                  </div>
+               </div>
             </div>
-            <p className="mt-12 text-foudre-white/60 uppercase font-bold tracking-widest text-sm">
-               Check your inbox. Your pet just sent its first "sniff".
-            </p>
+
+            <div className="flex flex-wrap justify-center gap-4 opacity-40">
+               <span className="font-mono text-[10px] uppercase tracking-[0.5em]">Verified Rebel #4206</span>
+               <span className="font-mono text-[10px] uppercase tracking-[0.5em]">On-Device AI Active</span>
+               <span className="font-mono text-[10px] uppercase tracking-[0.5em]">Secure Node 8x92</span>
+            </div>
           </motion.div>
         </div>
       </section>

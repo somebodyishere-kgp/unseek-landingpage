@@ -1,0 +1,137 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --unseek-cream: #F3F2E8;
+  --unseek-green: #00A36C;
+  --unseek-coral: #FF6F61;
+  --unseek-blue: #4A90E2;
+  --unseek-lilac: #D9C5F4;
+  --unseek-yellow: #F7E44F;
+  --unseek-black: #1A1A1A;
+  --unseek-orange: #FF6B35;
+  --unseek-neon: #B1FF42;
+  --foudre-magenta: #D63384;
+  --foudre-blue: #0D6EFD;
+  --foudre-yellow: #FFC107;
+}
+
+body {
+  @apply bg-[#F3F2E8] text-[#1A1A1A] font-sans antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.8s ease;
+}
+
+/* Custom Scrollbar - Unseek Signature */
+::-webkit-scrollbar {
+  width: 14px !important;
+  display: block !important;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a1a !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D63384 !important;
+  border: 4px solid #1a1a1a !important;
+  border-radius: 100px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff4da6 !important;
+}
+
+/* Tactile Grain Effect */
+.tactile-grain {
+  position: relative;
+}
+
+.tactile-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  z-index: 5;
+}
+
+/* Hyper Rounded Bento */
+.hyper-rounded {
+  border-radius: 4rem;
+}
+
+/* Premium Glassmorphism (Tactile Version) */
+.glass-tactile {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+.glass-card {
+  @apply bg-white/10 backdrop-blur-xl border border-white/20 shadow-xl;
+}
+
+.glass-card-dark {
+  @apply bg-black/40 backdrop-blur-xl border border-white/10 shadow-2xl;
+}
+
+.morphic-shadow {
+  @apply shadow-[10px_10px_0px_0px_rgba(0,0,0,1)];
+}
+
+.morphic-shadow-magenta {
+  @apply shadow-[10px_10px_0px_0px_rgba(214,51,132,1)];
+}
+
+.glass-dark-tactile {
+  background: rgba(26, 26, 26, 0.8);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Continuous 3D World Container */
+#world-container {
+  @apply fixed inset-0 z-0 pointer-events-none;
+}
+
+/* Typography Enhancements */
+.font-display-huge {
+  @apply font-black tracking-[-0.04em] leading-[0.85];
+  font-family: 'Inter', sans-serif; /* Fallback */
+}
+
+.font-mono-tag {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(26, 26, 26, 0.5);
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinity;
+}
+
+@keyframes blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+.animate-blink {
+  animation: blink 4s infinite;
+}
+
+.noodle-divider {
+  @apply w-full h-px bg-black/5 relative my-20;
+}
